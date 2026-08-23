@@ -1,6 +1,7 @@
 """OpenCV-based Spotify artwork collages."""
 
 from collections.abc import Iterable
+from math import isqrt
 from pathlib import Path
 
 import cv2
@@ -55,6 +56,50 @@ def spotify_collage(
         )
         collage[y:y + tile_size, x:x + tile_size] = tile
     return collage
+
+
+def save_spotify_collages(
+    artwork: Iterable[tuple[Path | str | None, str]],
+    full_output_path: Path | str,
+    preview_output_path: Path | str,
+    *,
+    preview_n: int = 25,
+    preview_columns: int = 5,
+    tile_size: int = 300,
+    gap: int = 10,
+    base_colour: tuple[int, int, int] = (255, 255, 255),
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build and save full and preview Spotify artwork collages."""
+    artwork = list(artwork)
+    if not artwork:
+        raise ValueError("artwork must contain at least one item")
+
+    full_collage = spotify_collage(
+        artwork,
+        n=len(artwork),
+        columns=max(1, isqrt(len(artwork))),
+        tile_size=tile_size,
+        gap=gap,
+        base_colour=base_colour,
+    )
+    preview = spotify_collage(
+        artwork,
+        n=min(preview_n, len(artwork)),
+        columns=preview_columns,
+        tile_size=tile_size,
+        gap=gap,
+        base_colour=base_colour,
+    )
+
+    full_path = Path(full_output_path)
+    preview_path = Path(preview_output_path)
+    full_path.parent.mkdir(parents=True, exist_ok=True)
+    preview_path.parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(full_path), full_collage):
+        raise OSError(f"Failed to write collage: {full_path}")
+    if not cv2.imwrite(str(preview_path), preview):
+        raise OSError(f"Failed to write collage: {preview_path}")
+    return full_collage, preview
 
 
 def _cover_resize(image: np.ndarray, target_width: int,

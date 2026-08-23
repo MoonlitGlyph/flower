@@ -72,7 +72,7 @@ dump_song_listen_counts(history, "spotify_song_listen_counts.json")
 song_summary = read_song_listen_counts("spotify_song_listen_counts.json")
 ```
 
-`notebooks/Spotify Combined.ipynb` demonstrates the focused workflow: summarize
+`notebooks/Spotify API.ipynb` demonstrates the focused workflow: summarize
 extended history, sort Spotify API top tracks by recorded listen count, and
 render the track collage.
 

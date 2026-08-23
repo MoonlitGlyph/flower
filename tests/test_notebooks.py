@@ -15,7 +15,7 @@ REMOVED_DEFINITIONS = {
 
 def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
     notebooks = sorted(Path("notebooks").glob("*.ipynb"))
-    assert len(notebooks) == 8
+    assert len(notebooks) == 7
     for path in notebooks:
         notebook = json.loads(path.read_text(encoding="utf-8"))
         assert all(
@@ -57,11 +57,26 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
         if path.name == "Analysis.ipynb":
             assert "cat_cols =" in notebook_source
             assert "cdf = one_hot" in notebook_source
-        if path.name == "Spotify Combined.ipynb":
+        if path.name == "Spotify API.ipynb":
             assert "dump_song_listen_counts(df, summary_path)" in notebook_source
             assert "song_summary = read_song_listen_counts(summary_path)" in notebook_source
             assert "sort_spotify_tracks_by_listen_count(" in notebook_source
             assert 'spotify_items(sp, "current_user_top_tracks")' in notebook_source
+            assert 'spotify_items(sp, "current_user_top_artists")' in notebook_source
+            assert "artist_artwork = download_spotify_artwork(" in notebook_source
+            assert "track_artwork = download_spotify_artwork(" in notebook_source
+            assert notebook_source.count("save_spotify_collages(") == 3
+            downloader_position = notebook_source.index("def download_spotify_artwork")
+            assert downloader_position < notebook_source.index("track_artwork =")
+            assert downloader_position < notebook_source.index("sorted_artwork =")
+            assert downloader_position < notebook_source.index("artist_artwork =")
+            assert 'collage_zip_path = Path("spotify_collages.zip")' in notebook_source
+            for collage_name in (
+                "tracks_collage.png", "tracks_preview.png",
+                "sorted_collage.png", "sorted_preview.png",
+                "artists_collage.png", "artists_preview.png",
+            ):
+                assert collage_name in notebook_source
             assert "listens_by_month" not in notebook_source
             assert "liked_to_dataframe" not in notebook_source
         if path.name == "Song Flower.ipynb":
