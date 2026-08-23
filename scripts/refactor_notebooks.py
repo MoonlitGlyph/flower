@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 from pathlib import Path
 
 
@@ -182,8 +183,25 @@ def refactor(path):
             artwork = artwork.replace("_safe_filename(stem)",
                                       "safe_filename(stem, casefold=False)")
             set_source(cell, "from flower_tools import safe_filename\n\n" + artwork)
+        cell = find_cell(cells, "def spotify_collage")
+        if cell:
+            artwork = remove_defs(
+                source(cell),
+                {"spotify_collage", "_cover_resize", "_wrap_text",
+                 "_draw_text_overlay"},
+            )
+            artwork = artwork.replace("import numpy as np\n", "")
+            artwork = artwork.replace("import re\n", "")
+            artwork = artwork.replace("import unicodedata\n", "")
+            set_source(cell, "from flower_tools import spotify_collage\n\n" + artwork)
 
     consolidate_shared_imports(cells)
+    for cell in cells:
+        if cell.get("cell_type") == "code":
+            set_source(
+                cell,
+                re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", source(cell)),
+            )
     notebook["cells"] = [
         cell for cell in cells
         if source(cell).strip() or cell.get("outputs")

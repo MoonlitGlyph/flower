@@ -1,5 +1,6 @@
 import ast
 import json
+import re
 from pathlib import Path
 
 
@@ -7,7 +8,8 @@ REMOVED_DEFINITIONS = {
     "clean_categories", "compute_month_hour_heatmap", "liked_to_dataframe",
     "plot_artist_barh", "plot_hourly_bars", "plot_month_heatmap_grid",
     "plot_monthly_series", "rainbow", "rainbow_colors", "read_glob_pd",
-    "safe_filename", "spotify_items", "string_to_bool", "worksheet_to_pandas",
+    "safe_filename", "spotify_collage", "spotify_items", "string_to_bool",
+    "worksheet_to_pandas",
 }
 
 
@@ -25,6 +27,7 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
             if cell["cell_type"] != "code":
                 continue
             source = "".join(cell.get("source", []))
+            assert not re.search(r"\n[ \t]*\n(?:[ \t]*\n)+", source)
             parseable = "\n".join(
                 "pass" if line.lstrip().startswith(("!", "%")) else line
                 for line in source.splitlines()

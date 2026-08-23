@@ -1,5 +1,6 @@
 """Public API for the shared notebook helpers."""
 
+from .collage import spotify_collage
 from .data import clean_categories, read_glob_pd, string_to_bool, worksheet_to_pandas
 from .files import safe_filename
 from .images import download_cover, download_covers, make_cover_grid
@@ -20,5 +21,6 @@ __all__ = [
     "download_covers", "liked_to_dataframe", "make_cover_grid",
     "plot_artist_barh", "plot_hourly_bars", "plot_month_heatmap_grid",
     "plot_monthly_series", "rainbow", "rainbow_colors", "read_glob_pd",
-    "safe_filename", "spotify_items", "string_to_bool", "worksheet_to_pandas",
+    "safe_filename", "spotify_collage", "spotify_items", "string_to_bool",
+    "worksheet_to_pandas",
 ]

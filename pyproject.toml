@@ -10,9 +10,11 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "matplotlib>=3.7",
+  "opencv-python-headless>=4.8",
   "pandas>=2.0",
   "Pillow>=9.5",
   "requests>=2.28",
+  "tqdm>=4.65",
 ]
 
 [project.optional-dependencies]
