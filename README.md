@@ -62,5 +62,19 @@ history = read_glob_pd("data", "Streaming_History_*.json")
 filename = safe_filename("Artist / Album")
 ```
 
+Spotify extended history can be reduced to a portable JSON summary and loaded
+later by an API-focused notebook:
+
+```python
+from flower_tools import dump_song_listen_counts, read_song_listen_counts
+
+dump_song_listen_counts(history, "spotify_song_listen_counts.json")
+song_summary = read_song_listen_counts("spotify_song_listen_counts.json")
+```
+
+`notebooks/Spotify Combined.ipynb` demonstrates the focused workflow: summarize
+extended history, sort Spotify API top tracks by recorded listen count, and
+render the track collage.
+
 After installation, restart the Colab runtime if an already-imported module
 does not reflect a reinstall.

@@ -1,4 +1,13 @@
-from flower_tools import current_user_followed_artists, liked_to_dataframe, spotify_items
+import pandas as pd
+
+from flower_tools import (
+    current_user_followed_artists,
+    dump_song_listen_counts,
+    liked_to_dataframe,
+    read_song_listen_counts,
+    sort_spotify_tracks_by_listen_count,
+    spotify_items,
+)
 
 
 class FakeClient:
@@ -39,3 +48,25 @@ def test_liked_to_dataframe_flattens_tracks():
     }}])
     assert frame.loc[0, "artists"] == "Artist"
     assert frame.loc[0, "track_id"] == "track-id"
+
+
+def test_song_listen_summary_round_trip_and_track_sorting(tmp_path):
+    history = pd.DataFrame({
+        "spotify_track_uri": ["spotify:track:b", "spotify:track:a", "spotify:track:b"],
+        "master_metadata_track_name": ["Second", "First", "Second"],
+        "master_metadata_album_artist_name": ["Artist", "Artist", "Artist"],
+        "master_metadata_album_album_name": ["Album", "Album", "Album"],
+        "ms_played": [100, 200, 300],
+    })
+    path = tmp_path / "song-listens.json"
+    dumped = dump_song_listen_counts(history, path)
+    loaded = read_song_listen_counts(path)
+    assert loaded.to_dict("records") == dumped.to_dict("records")
+    assert loaded.loc[0, "spotify_track_uri"] == "spotify:track:b"
+    assert loaded.loc[0, "listen_count"] == 2
+
+    tracks = [
+        {"uri": "spotify:track:a", "name": "First", "artists": [{"name": "Artist"}]},
+        {"uri": "spotify:track:b", "name": "Second", "artists": [{"name": "Artist"}]},
+    ]
+    assert sort_spotify_tracks_by_listen_count(tracks, loaded)[0]["name"] == "Second"

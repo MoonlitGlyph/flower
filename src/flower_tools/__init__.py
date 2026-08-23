@@ -13,14 +13,23 @@ from .plotting import (
     rainbow,
     rainbow_colors,
 )
-from .spotify import current_user_followed_artists, liked_to_dataframe, spotify_items
+from .spotify import (
+    current_user_followed_artists,
+    dump_song_listen_counts,
+    liked_to_dataframe,
+    read_song_listen_counts,
+    sort_spotify_tracks_by_listen_count,
+    spotify_items,
+    summarize_song_listens,
+)
 
 __all__ = [
     "clean_categories", "compute_month_hour_heatmap", "current_user_followed_artists",
-    "download_cover",
+    "download_cover", "dump_song_listen_counts",
     "download_covers", "liked_to_dataframe", "make_cover_grid",
     "plot_artist_barh", "plot_hourly_bars", "plot_month_heatmap_grid",
     "plot_monthly_series", "rainbow", "rainbow_colors", "read_glob_pd",
-    "safe_filename", "spotify_collage", "spotify_items", "string_to_bool",
+    "read_song_listen_counts", "safe_filename", "sort_spotify_tracks_by_listen_count",
+    "spotify_collage", "spotify_items", "string_to_bool", "summarize_song_listens",
     "worksheet_to_pandas",
 ]

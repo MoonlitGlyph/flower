@@ -15,11 +15,15 @@ REMOVED_DEFINITIONS = {
 
 def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
     notebooks = sorted(Path("notebooks").glob("*.ipynb"))
-    assert len(notebooks) == 7
+    assert len(notebooks) == 8
     for path in notebooks:
         notebook = json.loads(path.read_text(encoding="utf-8"))
         assert all(
             "".join(cell.get("source", [])).strip() or cell.get("outputs")
+            for cell in notebook["cells"]
+        )
+        assert all(
+            not "".join(cell.get("source", [])).endswith("\n")
             for cell in notebook["cells"]
         )
         flower_import_cells = []
@@ -53,3 +57,15 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
         if path.name == "Analysis.ipynb":
             assert "cat_cols =" in notebook_source
             assert "cdf = one_hot" in notebook_source
+        if path.name == "Spotify Combined.ipynb":
+            assert "dump_song_listen_counts(df, summary_path)" in notebook_source
+            assert "song_summary = read_song_listen_counts(summary_path)" in notebook_source
+            assert "sort_spotify_tracks_by_listen_count(" in notebook_source
+            assert 'spotify_items(sp, "current_user_top_tracks")' in notebook_source
+            assert "listens_by_month" not in notebook_source
+            assert "liked_to_dataframe" not in notebook_source
+        if path.name == "Song Flower.ipynb":
+            assert "COVERS_DIR" not in notebook_source
+            assert "download_cover" not in notebook_source
+            assert "download_covers" not in notebook_source
+            assert "make_cover_grid" not in notebook_source

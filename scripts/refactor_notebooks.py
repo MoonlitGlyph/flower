@@ -115,6 +115,11 @@ def find_cell(cells, needle):
     return next((cell for cell in cells if needle in source(cell)), None)
 
 
+def remove_added_drive_mounts(cells):
+    """Remove mount cells previously inserted by this refactor."""
+    cells[:] = [cell for cell in cells if "colab_drive.mount" not in source(cell)]
+
+
 def refactor(path):
     notebook = json.loads(path.read_text(encoding="utf-8"))
     cells = notebook["cells"]
@@ -155,12 +160,21 @@ def refactor(path):
                        remove_defs(source(cell), {"safe_filename"}))
         cell = find_cell(cells, "def download_cover")
         if cell:
-            set_source(cell, "from flower_tools import download_cover, download_covers\n\n"
-                       "COVERS_DIR = Path(\"covers\")\n"
-                       "COVERS_DIR.mkdir(parents=True, exist_ok=True)\n")
+            set_source(cell, "")
         cell = find_cell(cells, "def make_cover_grid")
         if cell:
-            set_source(cell, "from flower_tools import make_cover_grid\n")
+            set_source(cell, "")
+        cell = find_cell(cells, 'COVERS_DIR = Path("covers")')
+        if cell:
+            set_source(cell, "")
+        for notebook_cell in cells:
+            value = source(notebook_cell)
+            value = value.replace("import re\n", "")
+            value = value.replace("import unicodedata\n", "")
+            value = value.replace("    download_cover,\n", "")
+            value = value.replace("    download_covers,\n", "")
+            value = value.replace("    make_cover_grid,\n", "")
+            set_source(notebook_cell, value)
 
     elif name == "Spotify.ipynb":
         cell = find_cell(cells, "def read_glob_pd")
@@ -224,12 +238,12 @@ def refactor(path):
             set_source(cell, "from flower_tools import spotify_collage\n\n" + artwork)
 
     consolidate_shared_imports(cells)
+    remove_added_drive_mounts(cells)
     for cell in cells:
+        value = source(cell)
         if cell.get("cell_type") == "code":
-            set_source(
-                cell,
-                re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", source(cell)),
-            )
+            value = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", value)
+        set_source(cell, value.rstrip())
     notebook["cells"] = [
         cell for cell in cells
         if source(cell).strip() or cell.get("outputs")
