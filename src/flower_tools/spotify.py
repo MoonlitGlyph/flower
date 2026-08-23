@@ -44,9 +44,10 @@ def summarize_song_listens(
     summary["listen_count"] = summary["listen_count"].astype("int64")
     summary["ms_played"] = summary["ms_played"].fillna(0).astype("int64")
     artwork_by_uri = _spotify_artwork_urls(spotify_tracks or [])
-    summary["artwork_urls"] = summary["spotify_track_uri"].map(
-        lambda uri: artwork_by_uri.get(uri, {})
-    )
+    summary["artwork_urls"] = [
+        artwork_by_uri.get(uri, {})
+        for uri in summary["spotify_track_uri"].astype("object")
+    ]
     return summary[SONG_SUMMARY_COLUMNS].sort_values(
         ["listen_count", "artist_name", "track_name"],
         ascending=[False, True, True],

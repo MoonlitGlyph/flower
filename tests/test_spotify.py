@@ -84,6 +84,7 @@ def test_song_summary_can_include_every_artwork_size(tmp_path):
         "master_metadata_album_album_name": ["Album"],
         "ms_played": [200],
     })
+    history["spotify_track_uri"] = history["spotify_track_uri"].astype("category")
     spotify_tracks = [{
         "uri": "spotify:track:a",
         "album": {"images": [
