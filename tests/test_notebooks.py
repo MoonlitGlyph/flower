@@ -20,8 +20,6 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
             "".join(cell.get("source", [])).strip() or cell.get("outputs")
             for cell in notebook["cells"]
         )
-        first_source = "".join(notebook["cells"][0]["source"])
-        assert "git+https://github.com/USERNAME/REPO.git" in first_source
         flower_import_cells = []
         for cell_index, cell in enumerate(notebook["cells"]):
             if cell["cell_type"] != "code":
@@ -39,4 +37,13 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
                 node.name for node in tree.body if isinstance(node, ast.FunctionDef)
             }
             assert not definitions & REMOVED_DEFINITIONS
-        assert flower_import_cells in ([], [0])
+        notebook_source = "".join(
+            "".join(cell.get("source", [])) for cell in notebook["cells"]
+        )
+        if flower_import_cells:
+            first_source = "".join(notebook["cells"][0]["source"])
+            assert flower_import_cells == [0]
+            assert "git+https://github.com/MoonlitGlyph/flower.git" in first_source
+            assert not first_source.endswith("\n")
+        else:
+            assert "git+https://github.com/MoonlitGlyph/flower.git" not in notebook_source

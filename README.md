@@ -30,24 +30,24 @@ the test dependency:
 ./scripts/test.sh
 ```
 
-In Colab, replace the placeholder with this repository's GitHub path:
+In Colab, install directly from this repository:
 
 ```python
-!pip install -q git+https://github.com/USERNAME/REPO.git
+!pip install -q git+https://github.com/MoonlitGlyph/flower.git
 ```
 
 To force Colab to reinstall the newest repository version during development:
 
 ```python
 !pip install -q --upgrade --force-reinstall \
-    git+https://github.com/USERNAME/REPO.git
+    git+https://github.com/MoonlitGlyph/flower.git
 ```
 
 For reproducible notebooks, pin a release tag:
 
 ```python
 !pip install -q \
-    git+https://github.com/USERNAME/REPO.git@v0.1.0
+    git+https://github.com/MoonlitGlyph/flower.git@v0.1.0
 ```
 
 An exact commit SHA can replace `v0.1.0` for stricter pinning. Unpinned installs

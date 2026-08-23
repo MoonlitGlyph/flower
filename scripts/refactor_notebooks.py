@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = ROOT / "notebooks"
 INSTALL_SOURCE = [
-    "# Replace USERNAME/REPO with the GitHub repository containing the shared package.\n",
-    "!pip install -q git+https://github.com/USERNAME/REPO.git\n",
+    "# Install Flower Tools from its GitHub repository.\n",
+    "!pip install -q git+https://github.com/MoonlitGlyph/flower.git",
 ]
 
 
@@ -71,8 +71,12 @@ def consolidate_shared_imports(cells):
         consolidated = (
             "\nfrom flower_tools import (\n"
             + "".join(f"    {name},\n" for name in sorted(imported_names))
-            + ")\n"
+            + ")"
         )
+    else:
+        if cells and "git+https://github.com/MoonlitGlyph/flower.git" in source(cells[0]):
+            del cells[0]
+        return
     cells[0]["source"] = [*INSTALL_SOURCE, *consolidated.splitlines(keepends=True)]
 
 
@@ -93,7 +97,8 @@ def find_cell(cells, needle):
 def refactor(path):
     notebook = json.loads(path.read_text(encoding="utf-8"))
     cells = notebook["cells"]
-    if not cells or INSTALL_SOURCE[1].strip() not in source(cells[0]):
+    if (not cells
+            or "pip install -q git+https://github.com/" not in source(cells[0])):
         cells.insert(0, install_cell())
 
     name = path.name
