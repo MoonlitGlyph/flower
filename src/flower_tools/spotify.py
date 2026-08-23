@@ -73,7 +73,7 @@ def read_song_listen_counts(path: Path | str) -> pd.DataFrame:
 def sort_spotify_tracks_by_listen_count(
     tracks: list[dict], summary: pd.DataFrame
 ) -> list[dict]:
-    """Sort Spotify API track objects by history listens, descending."""
+    """Copy and sort API tracks by history listens, adding ``listen_count``."""
     uri_counts = (
         summary.dropna(subset=["spotify_track_uri"])
         .groupby("spotify_track_uri")["listen_count"]
@@ -103,10 +103,11 @@ def sort_spotify_tracks_by_listen_count(
             (str(track.get("name", "")).casefold(), artist.casefold()), 0
         ))
 
+    counted_tracks = [dict(track, listen_count=count(track)) for track in tracks]
     return sorted(
-        tracks,
+        counted_tracks,
         key=lambda track: (
-            -count(track),
+            -track["listen_count"],
             track.get("artists", [{}])[0].get("name", "").casefold(),
             track.get("name", "").casefold(),
         ),

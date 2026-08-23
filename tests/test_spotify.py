@@ -69,4 +69,8 @@ def test_song_listen_summary_round_trip_and_track_sorting(tmp_path):
         {"uri": "spotify:track:a", "name": "First", "artists": [{"name": "Artist"}]},
         {"uri": "spotify:track:b", "name": "Second", "artists": [{"name": "Artist"}]},
     ]
-    assert sort_spotify_tracks_by_listen_count(tracks, loaded)[0]["name"] == "Second"
+    sorted_tracks = sort_spotify_tracks_by_listen_count(tracks, loaded)
+    assert sorted_tracks[0]["name"] == "Second"
+    assert sorted_tracks[0]["listen_count"] == 2
+    assert sorted_tracks[1]["listen_count"] == 1
+    assert "listen_count" not in tracks[0]
