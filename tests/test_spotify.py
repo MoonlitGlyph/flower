@@ -74,3 +74,27 @@ def test_song_listen_summary_round_trip_and_track_sorting(tmp_path):
     assert sorted_tracks[0]["listen_count"] == 2
     assert sorted_tracks[1]["listen_count"] == 1
     assert "listen_count" not in tracks[0]
+
+
+def test_song_summary_can_include_every_artwork_size(tmp_path):
+    history = pd.DataFrame({
+        "spotify_track_uri": ["spotify:track:a"],
+        "master_metadata_track_name": ["First"],
+        "master_metadata_album_artist_name": ["Artist"],
+        "master_metadata_album_album_name": ["Album"],
+        "ms_played": [200],
+    })
+    spotify_tracks = [{
+        "uri": "spotify:track:a",
+        "album": {"images": [
+            {"url": "https://images/a/large", "width": 640, "height": 640},
+            {"url": "https://images/a/small", "width": 64, "height": 64},
+        ]},
+    }]
+    summary = dump_song_listen_counts(
+        history, tmp_path / "summary.json", spotify_tracks=spotify_tracks
+    )
+    assert summary.loc[0, "artwork_urls"] == {
+        "640x640": "https://images/a/large",
+        "64x64": "https://images/a/small",
+    }

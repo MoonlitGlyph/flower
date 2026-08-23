@@ -12,13 +12,16 @@ SONG_SUMMARY_COLUMNS = [
     "track_name",
     "artist_name",
     "album_name",
+    "artwork_urls",
     "listen_count",
     "ms_played",
 ]
 
 
-def summarize_song_listens(history: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate Spotify extended history into one row per recorded song."""
+def summarize_song_listens(
+    history: pd.DataFrame, spotify_tracks: list[dict] | None = None
+) -> pd.DataFrame:
+    """Aggregate history and optionally add artwork from API track objects."""
     columns = {
         "spotify_track_uri": "spotify_track_uri",
         "master_metadata_track_name": "track_name",
@@ -40,6 +43,10 @@ def summarize_song_listens(history: pd.DataFrame) -> pd.DataFrame:
     )
     summary["listen_count"] = summary["listen_count"].astype("int64")
     summary["ms_played"] = summary["ms_played"].fillna(0).astype("int64")
+    artwork_by_uri = _spotify_artwork_urls(spotify_tracks or [])
+    summary["artwork_urls"] = summary["spotify_track_uri"].map(
+        lambda uri: artwork_by_uri.get(uri, {})
+    )
     return summary[SONG_SUMMARY_COLUMNS].sort_values(
         ["listen_count", "artist_name", "track_name"],
         ascending=[False, True, True],
@@ -49,10 +56,12 @@ def summarize_song_listens(history: pd.DataFrame) -> pd.DataFrame:
 
 
 def dump_song_listen_counts(
-    history: pd.DataFrame, path: Path | str
+    history: pd.DataFrame,
+    path: Path | str,
+    spotify_tracks: list[dict] | None = None,
 ) -> pd.DataFrame:
     """Write a JSON song-listen summary and return the summarized frame."""
-    summary = summarize_song_listens(history)
+    summary = summarize_song_listens(history, spotify_tracks=spotify_tracks)
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
@@ -68,6 +77,24 @@ def read_song_listen_counts(path: Path | str) -> pd.DataFrame:
     if missing:
         raise ValueError(f"Summary is missing required columns: {', '.join(missing)}")
     return summary[SONG_SUMMARY_COLUMNS]
+
+
+def _spotify_artwork_urls(tracks: list[dict]) -> dict[str, dict[str, str]]:
+    """Index every album-art size already present in API track objects."""
+    artwork: dict[str, dict[str, str]] = {}
+    for track in tracks:
+        uri = track.get("uri")
+        if not uri and track.get("id"):
+            uri = f'spotify:track:{track["id"]}'
+        if not uri:
+            continue
+        images = track.get("album", {}).get("images", [])
+        artwork[uri] = {
+            f'{image.get("width")}x{image.get("height")}': image["url"]
+            for image in images
+            if image.get("url")
+        }
+    return artwork
 
 
 def sort_spotify_tracks_by_listen_count(

@@ -15,7 +15,7 @@ def spotify_collage(
     columns: int = 5,
     tile_size: int = 300,
     gap: int = 10,
-    base_colour: tuple[int, int, int] = (255, 255, 255),
+    base_colour: tuple[int, int, int] = (15, 13, 11),
     overlay_colour: tuple[int, int, int] = (0, 0, 0),
     overlay_alpha: float = 0.60,
     text_colour: tuple[int, int, int] = (255, 255, 255),
@@ -67,7 +67,7 @@ def save_spotify_collages(
     preview_columns: int = 5,
     tile_size: int = 300,
     gap: int = 10,
-    base_colour: tuple[int, int, int] = (255, 255, 255),
+    base_colour: tuple[int, int, int] = (15, 13, 11),
 ) -> tuple[np.ndarray, np.ndarray]:
     """Build and save full and preview Spotify artwork collages."""
     artwork = list(artwork)
