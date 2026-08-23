@@ -50,3 +50,6 @@ def test_notebook_code_is_parseable_and_shared_definitions_are_removed():
             assert not first_source.endswith("\n")
         else:
             assert "git+https://github.com/MoonlitGlyph/flower.git" not in notebook_source
+        if path.name == "Analysis.ipynb":
+            assert "cat_cols =" in notebook_source
+            assert "cdf = one_hot" in notebook_source

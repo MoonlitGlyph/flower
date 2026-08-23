@@ -12,6 +12,26 @@ INSTALL_SOURCE = [
     "# Install Flower Tools from its GitHub repository.\n",
     "!pip install -q git+https://github.com/MoonlitGlyph/flower.git",
 ]
+ANALYSIS_CATEGORY_SOURCE = """print(df[base_cols].dtypes)
+print(df.shape, end='\\n\\n')
+
+# Infer all category names from Content
+content = df["Content"]
+cat_cols = sorted({label for labels in content for label in labels})
+print(f"Category Count:", len(cat_cols))
+print(f"Categories:", *cat_cols)
+
+# Create fresh one-hot / multi-hot columns from Content
+one_hot = (
+    pd.get_dummies(content.explode())
+    .groupby(level=0)
+    .max()
+    .astype(bool)
+    .reindex(df.index, fill_value=0)
+)
+
+assert df.index.equals(one_hot.index)
+cdf = one_hot"""
 
 
 def source(cell):
@@ -115,6 +135,14 @@ def refactor(path):
         cell = find_cell(cells, "def rainbow_colors")
         if cell:
             set_source(cell, "from flower_tools import rainbow, rainbow_colors\n")
+        if not find_cell(cells, "cat_cols ="):
+            cell = next(
+                (candidate for candidate in cells
+                 if candidate.get("metadata", {}).get("id") == "AK8dFuPbOJxx"),
+                None,
+            )
+            if cell:
+                set_source(cell, ANALYSIS_CATEGORY_SOURCE)
 
     elif name == "Song Flower.ipynb":
         cell = find_cell(cells, "def read_glob_pd")
